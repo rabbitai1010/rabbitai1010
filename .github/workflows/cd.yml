@@ -1,0 +1,40 @@
+# ============================================
+# CD Pipeline - Sales Insight Automator
+# Triggers on push to main (after PR merge)
+# ============================================
+
+name: CD Pipeline
+
+on:
+  push:
+    branches: [main]
+
+env:
+  NODE_VERSION: "20"
+
+jobs:
+  # ── Deploy Backend to Render ───────────────
+  deploy-backend:
+    name: "Deploy Backend"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger Render Deploy
+        run: |
+          echo "🚀 Backend deployment triggered"
+          # Render auto-deploys from GitHub on push to main.
+          # If using Render deploy hook:
+          # curl -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
+          echo "✅ Render will auto-deploy from main branch"
+
+  # ── Deploy Frontend to Vercel ──────────────
+  deploy-frontend:
+    name: "Deploy Frontend"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger Vercel Deploy
+        run: |
+          echo "🚀 Frontend deployment triggered"
+          # Vercel auto-deploys from GitHub on push to main.
+          echo "✅ Vercel will auto-deploy from main branch"
