@@ -7,7 +7,7 @@ const config = require("../config");
  */
 const authenticateApiKey = (req, res, next) => {
   // Skip auth for health check and swagger docs
-  const openPaths = ["/api/health", "/api-docs", "/swagger.json"];
+  const openPaths = ["/", "/api/health", "/api-docs", "/swagger.json"];
   if (openPaths.some((p) => req.path.startsWith(p))) {
     return next();
   }

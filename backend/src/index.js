@@ -60,6 +60,22 @@ if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
 
+// ─── Public Root Route ────────────────────────────────────────
+app.get("/", (_req, res) => {
+  res.json({
+    name: "Sales Insight Automator API",
+    version: "1.0.0",
+    status: "running",
+    description: "AI-powered sales data analysis tool by Rabbitt AI",
+    endpoints: {
+      health: "/api/health",
+      docs: "/api-docs",
+      analyze: "POST /api/analyze (requires x-api-key header)",
+    },
+    note: "Visit /api-docs for interactive Swagger documentation",
+  });
+});
+
 // ─── Swagger Documentation ────────────────────────────────────
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
   customCss: ".swagger-ui .topbar { display: none }",
