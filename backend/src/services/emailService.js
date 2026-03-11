@@ -1,49 +1,50 @@
-const { Resend } = require("resend");
+const nodemailer = require("nodemailer");
 const config = require("../config");
 
 /**
- * Email Service - Sends the AI-generated summary using Resend HTTP API.
- * Uses Resend instead of SMTP to ensure compatibility with all hosting platforms
- * including Render free tier (which blocks outbound SMTP ports).
+ * Email Service - Sends the AI-generated summary to the specified recipient.
  */
 class EmailService {
   constructor() {
-    if (!config.resendApiKey) {
-      throw new Error("RESEND_API_KEY is not configured.");
-    }
-    this.resend = new Resend(config.resendApiKey);
+    this.transporter = nodemailer.createTransport({
+      host: config.smtp.host,
+      port: config.smtp.port,
+      secure: config.smtp.port === 465,
+      auth: {
+        user: config.smtp.user,
+        pass: config.smtp.pass,
+      },
+    });
   }
 
   /**
    * Send the sales summary email
    * @param {string} to - Recipient email address
    * @param {string} summaryHtml - HTML content of the summary
-   * @returns {Promise<Object>} - Resend send result
+   * @returns {Promise<Object>} - Nodemailer send result
    */
   async sendSummary(to, summaryHtml) {
+    // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(to)) {
       throw new Error("Invalid recipient email address.");
     }
 
+    const mailOptions = {
+      from: config.smtp.from,
+      to,
+      subject: `📊 Sales Insight Report - ${new Date().toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      })}`,
+      html: this._wrapHtml(summaryHtml),
+    };
+
     try {
-      const { data, error } = await this.resend.emails.send({
-        from: config.smtp.from,
-        to,
-        subject: `📊 Sales Insight Report - ${new Date().toLocaleDateString("en-US", {
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-        })}`,
-        html: this._wrapHtml(summaryHtml),
-      });
-
-      if (error) {
-        throw new Error(error.message);
-      }
-
-      console.log(`[Email] Sent to ${to} - ID: ${data.id}`);
-      return { messageId: data.id };
+      const info = await this.transporter.sendMail(mailOptions);
+      console.log(`[Email] Sent to ${to} - MessageId: ${info.messageId}`);
+      return { messageId: info.messageId, accepted: info.accepted };
     } catch (err) {
       console.error(`[Email] Failed to send to ${to}: ${err.message}`);
       throw new Error(`Email delivery failed: ${err.message}`);
@@ -90,7 +91,17 @@ class EmailService {
 </html>`;
   }
 
+  /**
+   * Verify SMTP connection
+   */
+  async verify() {
+    try {
+      await this.transporter.verify();
+      return true;
+    } catch (_err) {
+      return false;
+    }
+  }
 }
-
 
 module.exports = EmailService;

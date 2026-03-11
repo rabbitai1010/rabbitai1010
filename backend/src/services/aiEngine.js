@@ -10,7 +10,7 @@ class AIEngine {
       throw new Error("GEMINI_API_KEY is not configured.");
     }
     this.genAI = new GoogleGenerativeAI(config.geminiApiKey);
-    this.model = this.genAI.getGenerativeModel({ model: "gemini-2.5-flash-preview-04-17" });
+    this.model = this.genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
   }
 
   /**

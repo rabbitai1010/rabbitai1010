@@ -14,12 +14,13 @@ const config = {
   // Gemini
   geminiApiKey: process.env.GEMINI_API_KEY || "",
 
-  // Resend (HTTP email API - works on all platforms)
-  resendApiKey: process.env.RESEND_API_KEY || "",
-
-  // SMTP from address (used as sender in Resend)
+  // SMTP
   smtp: {
-    from: process.env.EMAIL_FROM || "Sales Insight Automator <onboarding@resend.dev>",
+    host: process.env.SMTP_HOST || "smtp.gmail.com",
+    port: parseInt(process.env.SMTP_PORT, 10) || 587,
+    user: process.env.SMTP_USER || "",
+    pass: process.env.SMTP_PASS || "",
+    from: process.env.EMAIL_FROM || "Sales Insight Automator <noreply@example.com>",
   },
 
   // CORS
