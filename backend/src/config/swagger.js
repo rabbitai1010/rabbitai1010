@@ -14,8 +14,8 @@ const options = {
     },
     servers: [
       {
-        url: "http://localhost:4000",
-        description: "Local development server",
+        url: process.env.RENDER_EXTERNAL_URL || `http://localhost:${process.env.PORT || 4000}`,
+        description: process.env.NODE_ENV === "production" ? "Production server" : "Local development server",
       },
     ],
     components: {

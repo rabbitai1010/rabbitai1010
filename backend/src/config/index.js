@@ -1,6 +1,7 @@
 const dotenv = require("dotenv");
 const path = require("path");
 
+// Load .env file in local development (silently skipped in Docker/production)
 dotenv.config({ path: path.resolve(__dirname, "../../../.env") });
 
 const config = {
